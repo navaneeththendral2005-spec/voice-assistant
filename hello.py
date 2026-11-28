@@ -1,0 +1,1 @@
+print("hello! my voice assistant project is ready!") 
