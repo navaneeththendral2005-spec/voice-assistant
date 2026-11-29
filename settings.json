@@ -1,0 +1,22 @@
+{
+  "speech_model": {
+    "name": "small.en",
+    "device": "cpu",
+    "compute_type": "int8"
+  },
+
+  "commands": {
+  "repeat": ["repeat", "say that again"],
+  "stop": ["stop", "stop listening", "quit", "exit"],
+  "cancel": ["cancel", "never mind"]
+},
+
+  "messages": {
+    "ready": "I am ready. Say a short sentence.",
+    "heard": "I heard: {text}",
+    "not_heard": "I did not catch anything. Please try again.",
+    "cancelled": "Cancelled. I am ready for another command.",
+    "stopped": "Stopping the assistant.",
+    "repeat_unavailable": "There is nothing to repeat yet."
+  }
+}

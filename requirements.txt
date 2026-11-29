@@ -1,0 +1,4 @@
+faster-whisper
+sounddevice
+pyttsx3==2.98
+av<19
