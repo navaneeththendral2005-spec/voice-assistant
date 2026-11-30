@@ -4,6 +4,27 @@
     "device": "cpu",
     "compute_type": "int8"
   },
+  "wake_word": {
+    "phrase": "hey cleo",
+    "model_directory": "models/wake_words/vosk-model-small-en-us-0.15",
+    "sample_rate": 16000,
+    "block_duration_ms": 80,
+    "pre_roll_seconds": 5
+  },
+
+  "keyboard_activation": {
+  "key": "control",
+  "hold_seconds": 4,
+  "poll_interval_ms": 50
+  },
+
+  "speech_capture": {
+  "block_duration_ms": 100,
+  "silence_seconds": 1.2,
+  "start_timeout_seconds": 10,
+  "energy_threshold": 500
+  },
+
   "commands": {
     "repeat": ["repeat", "say that again"],
     "stop": ["stop", "stop listening", "quit", "exit"],
@@ -78,7 +99,6 @@
 },
 
   "messages": {
-    "ready": "I am ready. Say a short sentence.",
     "heard": "I heard: {text}",
     "not_heard": "I did not catch anything. Please try again.",
     "cancelled": "Cancelled. I am ready for another command.",
@@ -99,6 +119,8 @@
     "close_all_result": "I sent close requests to {count} app windows.",
     "close_all_none": "I did not find any open app windows to close.",
     "close_all_repeat": "Please say confirm to close the apps, or cancel to stop.",
-    "close_all_error": "I could not send the close requests. Please check the terminal for details."
+    "close_all_error": "I could not send the close requests. Please check the terminal for details.",
+    "wake_acknowledged": "Yes? What can I do for you?",
+    "keyboard_activation_acknowledged": "Hey boss, how can I help you?"
   }
 }

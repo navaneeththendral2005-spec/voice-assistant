@@ -10,6 +10,7 @@ from speech_input import SpeechInput
 from speech_output import SpeechOutput
 from timer_manager import TimerManager
 from timer_parser import TimerCommandParser
+from wake_word import WakeWordListener
 from window_closer import request_close_all
 
 
@@ -59,6 +60,38 @@ def matches_configured_phrase(text: str, phrases: list[str]) -> bool:
     )
 
 
+def remove_wake_phrase(transcript: str, wake_phrase: str) -> str:
+    words = normalize_command(wake_phrase).split()
+
+    if not words:
+        return transcript.strip()
+
+    candidates = [words]
+
+    # Whisper may omit "Hey" and return only "Cleo".
+    if len(words) > 1:
+        candidates.append(words[1:])
+
+    for candidate in candidates:
+        pattern = (
+            r"^\s*"
+            + r"[^\w]+".join(re.escape(word) for word in candidate)
+            + r"(?:\b|$)[^\w]*"
+        )
+        cleaned, count = re.subn(
+            pattern,
+            "",
+            transcript,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+
+        if count:
+            return cleaned.strip()
+
+    return transcript.strip()
+
+
 def main():
     settings = load_settings()
     messages = settings["messages"]
@@ -70,6 +103,11 @@ def main():
 
     speaker = SpeechOutput(speaking_event)
     listener = SpeechInput(settings["speech_model"], speaking_event)
+    wake_word_listener = WakeWordListener(
+        settings["wake_word"],
+        speaking_event,
+        settings["keyboard_activation"],
+    )
     command_handler = CommandHandler(settings["commands"])
     timer_parser = TimerCommandParser(timer_settings)
     app_launcher = AppLauncher(settings["apps"])
@@ -95,13 +133,44 @@ def main():
     last_response = None
 
     while True:
-        if not pending_close_all_confirmation:
-            speaker.speak(messages["ready"])
-
         try:
-            transcript = listener.listen_once()
+            wake_audio, wake_text = wake_word_listener.wait_for_wake_word()
+
+            if wake_audio is None and wake_text == "keyboard":
+                speaker.speak(
+                    messages["keyboard_activation_acknowledged"]
+                )
+                transcript = listener.listen_until_silence(
+                    settings["speech_capture"]
+                )
+
+            elif (
+                normalize_command(wake_text)
+                == normalize_command(settings["wake_word"]["phrase"])
+            ):
+                speaker.speak(messages["wake_acknowledged"])
+                transcript = listener.listen_until_silence(
+                    settings["speech_capture"]
+                )
+
+            else:
+                transcript = listener.transcribe_audio(
+                    wake_audio,
+                    wake_word_listener.sample_rate,
+                )
+                transcript = remove_wake_phrase(
+                    transcript,
+                    settings["wake_word"]["phrase"],
+                )
+
+                if not transcript:
+                    speaker.speak(messages["wake_acknowledged"])
+                    transcript = listener.listen_until_silence(
+                        settings["speech_capture"]
+                    )
+
         except KeyboardInterrupt:
-            print("\nListening cancelled.")
+            print("\nAssistant stopped listening.")
             timer_manager.cancel()
             break
 
