@@ -4,11 +4,77 @@
     "device": "cpu",
     "compute_type": "int8"
   },
-
   "commands": {
-  "repeat": ["repeat", "say that again"],
-  "stop": ["stop", "stop listening", "quit", "exit"],
-  "cancel": ["cancel", "never mind"]
+    "repeat": ["repeat", "say that again"],
+    "stop": ["stop", "stop listening", "quit", "exit"],
+    "cancel": ["cancel", "never mind"]
+  },
+  "timer": {
+    "warning_before_seconds": 120,
+    "start_phrases": ["set a timer", "set the timer", "set timer", "start a timer", "start the timer"],
+    "check_phrases": ["check timer", "how much time is left", "time remaining"],
+    "cancel_phrases": ["cancel timer", "stop timer"],
+    "unit_seconds": {
+      "second": 1,
+      "minute": 60,
+      "hour": 3600
+    }
+  },
+      "apps": {
+    "open_phrases": ["open", "launch", "start"],
+    "available": {
+      "notepad": {
+        "aliases": ["notepad", "notes"],
+        "command": "notepad.exe"
+      },
+      "calculator": {
+        "aliases": ["calculator", "calc"],
+        "command": "calc.exe"
+      },
+      "Brave": {
+        "aliases": ["browser", "brave"],
+        "app_id": "Brave.JQ7I6HGU33TYA34PKHOIELCTOA"
+      },
+      "Visual Studio Code": {
+        "aliases": ["code editor", "vs code", "visual studio code"],
+        "app_id":  "Microsoft.VisualStudioCode"
+      },
+      "Discord": {
+        "aliases": ["discord"],
+        "app_id": "com.squirrel.Discord.Discord"
+      },
+      "Settings": {
+        "aliases": ["settings", "windows settings"],
+        "app_id": "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel"
+      },
+      "File Explorer": {
+        "aliases": ["file explorer", "explorer", "files"],
+        "app_id": "Microsoft.Windows.Explorer"
+      },
+      "Apple Music": {
+        "aliases": ["apple music", "music"],
+        "app_id": "AppleInc.AppleMusicWin_nzyj5cx40ttqa!App"
+      },
+      "ChatGPT": {
+        "aliases": ["chatgpt", "chat gpt"],
+        "app_id": "OpenAI.Codex_2p2nqsd0c76g0!App"
+      },
+      "Claude": {
+        "aliases": ["claude"],
+        "app_id": "AnthropicPBC.Claude_fnn82j28hfe8t!Claude"
+      },
+      "Microsoft Edge": {
+        "aliases": ["microsoft edge", "edge"],
+        "app_id": "MSEdge"
+      }
+    }
+  },
+
+  "close_all": {
+  "phrases": ["close all apps", "close all open apps", "close everything"],
+  "confirmation_phrases": ["confirm", "yes"],
+  "cancel_phrases": ["cancel", "never mind", "no"],
+  "excluded_process_names": ["Code.exe"]
 },
 
   "messages": {
@@ -16,7 +82,23 @@
     "heard": "I heard: {text}",
     "not_heard": "I did not catch anything. Please try again.",
     "cancelled": "Cancelled. I am ready for another command.",
-    "stopped": "Stopping the assistant.",
-    "repeat_unavailable": "There is nothing to repeat yet."
+    "stopped": "Stopping the assistant. Any running timer will be cancelled.",
+    "repeat_unavailable": "There is nothing to repeat yet.",
+    "timer_warning": "{duration_text} more to go!",
+    "timer_finished": "Your timer is finished.",
+    "timer_started": "Timer set for {duration_text}.",
+    "timer_remaining": "{duration_text} remaining.",
+    "timer_cancelled": "Timer cancelled.",
+    "timer_none": "There is no active timer.",
+    "timer_already_running": "A timer is already running. Cancel it before setting another.",
+    "timer_missing_duration": "Please include a timer length, such as 5 minutes.",
+    "app_started": "Opening {app_name}.",
+    "app_error": "I could not open {app_name}. Please check its app setting.",
+    "close_all_confirmation": "This will ask visible app windows to close. Save your work first. Say confirm to continue, or cancel.",
+    "close_all_cancelled": "Close all apps cancelled.",
+    "close_all_result": "I sent close requests to {count} app windows.",
+    "close_all_none": "I did not find any open app windows to close.",
+    "close_all_repeat": "Please say confirm to close the apps, or cancel to stop.",
+    "close_all_error": "I could not send the close requests. Please check the terminal for details."
   }
 }

@@ -1,4 +1,5 @@
 import tempfile
+import threading
 import wave
 from pathlib import Path
 
@@ -7,7 +8,12 @@ from faster_whisper import WhisperModel
 
 
 class SpeechInput:
-    def __init__(self, model_settings: dict):
+    def __init__(
+        self,
+        model_settings: dict,
+        speaking_event: threading.Event,
+    ):
+        self._speaking_event = speaking_event
         self._model = WhisperModel(
             model_settings["name"],
             device=model_settings["device"],
@@ -22,7 +28,9 @@ class SpeechInput:
         def capture_audio(audio_data, frame_count, time_info, status):
             if status:
                 print(f"Microphone notice: {status}")
-            audio_chunks.append(bytes(audio_data))
+
+            if not self._speaking_event.is_set():
+                audio_chunks.append(bytes(audio_data))
 
         print("Recording. Speak, then press Enter to finish.")
 
