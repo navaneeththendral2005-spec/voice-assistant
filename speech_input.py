@@ -9,14 +9,21 @@ from pathlib import Path
 import sounddevice as sd
 from faster_whisper import WhisperModel
 
+from audio_devices import get_input_device_info, resolve_input_device
+
 
 class SpeechInput:
     def __init__(
         self,
         model_settings: dict,
         speaking_event: threading.Event,
+        audio_settings: dict | None = None,
     ):
         self._speaking_event = speaking_event
+        audio_settings = audio_settings or {}
+        self._device_id = resolve_input_device(
+            audio_settings.get("input_device")
+        )
         self._model = WhisperModel(
             model_settings["name"],
             device=model_settings["device"],
@@ -24,7 +31,7 @@ class SpeechInput:
         )
 
     def listen_once(self) -> str:
-        device = sd.query_devices(kind="input")
+        device = get_input_device_info(self._device_id)
         sample_rate = int(device["default_samplerate"])
         audio_chunks = []
 
@@ -43,6 +50,7 @@ class SpeechInput:
             dtype="int16",
             channels=1,
             callback=capture_audio,
+            device=self._device_id,
         ):
             input()
 
@@ -51,8 +59,13 @@ class SpeechInput:
             sample_rate,
         )
 
-    def listen_until_silence(self, settings: dict) -> str:
-        device = sd.query_devices(kind="input")
+    def listen_until_silence(
+        self,
+        settings: dict,
+        stop_event: threading.Event | None = None,
+        pause_event: threading.Event | None = None,
+    ) -> str:
+        device = get_input_device_info(self._device_id)
         sample_rate = int(device["default_samplerate"])
         block_duration_ms = int(settings["block_duration_ms"])
         block_size = max(
@@ -84,6 +97,7 @@ class SpeechInput:
         recording_started_at = time.monotonic()
         speech_started = False
         last_voice_at = None
+        interrupted = False
 
         with sd.RawInputStream(
             samplerate=sample_rate,
@@ -91,8 +105,16 @@ class SpeechInput:
             dtype="int16",
             channels=1,
             callback=capture_audio,
+            device=self._device_id,
         ):
             while True:
+                if (
+                    (stop_event and stop_event.is_set())
+                    or (pause_event and pause_event.is_set())
+                ):
+                    interrupted = True
+                    break
+
                 try:
                     audio_data = audio_queue.get(
                         timeout=block_duration_ms / 1000
@@ -127,6 +149,9 @@ class SpeechInput:
                     and now - last_voice_at >= silence_seconds
                 ):
                     break
+
+        if interrupted:
+            return ""
 
         return self.transcribe_audio(
             b"".join(audio_chunks),

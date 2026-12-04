@@ -155,3 +155,43 @@ def request_close_all(excluded_process_names: list[str]) -> int:
             close_requests_sent += 1
 
     return close_requests_sent
+
+def request_close_app(process_names: list[str]) -> int:
+    targets = {name.casefold() for name in process_names}
+    if not targets:
+        return 0
+
+    window_handles = []
+
+    def collect_window(window_handle, _):
+        if not user32.IsWindowVisible(window_handle):
+            return True
+
+        if user32.GetWindowTextLengthW(window_handle) == 0:
+            return True
+
+        class_name = ctypes.create_unicode_buffer(256)
+        user32.GetClassNameW(
+            window_handle,
+            class_name,
+            len(class_name),
+        )
+        if class_name.value in SHELL_WINDOW_CLASSES:
+            return True
+
+        process_name = _process_name_for_window(window_handle)
+        if process_name in targets:
+            window_handles.append(window_handle)
+
+        return True
+
+    callback = EnumWindowsCallback(collect_window)
+    if not user32.EnumWindows(callback, 0):
+        raise ctypes.WinError(ctypes.get_last_error())
+
+    close_requests_sent = 0
+    for window_handle in window_handles:
+        if user32.PostMessageW(window_handle, WM_CLOSE, 0, 0):
+            close_requests_sent += 1
+
+    return close_requests_sent

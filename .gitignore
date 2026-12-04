@@ -180,5 +180,11 @@ cython_debug/
 .cursorignore
 .cursorindexingignore
 
+# Cleo's reviewed PyInstaller build recipe
+!cleo.spec
+
 # Downloaded speech model (keep it out of GitHub)
 models/
+
+# Temporary settings save
+settings.json.tmp

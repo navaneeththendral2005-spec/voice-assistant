@@ -11,6 +11,9 @@ from time import monotonic
 import sounddevice as sd
 from vosk import KaldiRecognizer, Model, SetLogLevel
 
+from audio_devices import resolve_input_device
+from app_paths import resource_path
+
 
 class WakeWordListener:
     def __init__(
@@ -18,12 +21,26 @@ class WakeWordListener:
         settings: dict,
         speaking_event: threading.Event,
         keyboard_settings: dict | None = None,
+        audio_settings: dict | None = None,
     ):
-        self._phrase = self._normalize(settings["phrase"])
+        self._phrases = [
+            self._normalize(phrase)
+            for phrase in settings.get("phrases", [settings["phrase"]])
+        ]
+        self._phrases = [phrase for phrase in self._phrases if phrase]
+
+        if not self._phrases:
+            raise ValueError("At least one wake phrase must be configured.")
+
+        self._phrase = self._phrases[0]
         self._sample_rate = int(settings["sample_rate"])
         self._block_duration_ms = int(settings["block_duration_ms"])
         self._pre_roll_seconds = float(settings["pre_roll_seconds"])
         self._speaking_event = speaking_event
+        audio_settings = audio_settings or {}
+        self._device_id = resolve_input_device(
+            audio_settings.get("input_device")
+        )
 
         keyboard_settings = keyboard_settings or {}
         self._control_hold_seconds = float(
@@ -42,7 +59,7 @@ class WakeWordListener:
 
         model_path = Path(settings["model_directory"])
         if not model_path.is_absolute():
-            model_path = Path(__file__).resolve().parent / model_path
+            model_path = resource_path(*model_path.parts)
 
         if not model_path.is_dir():
             raise FileNotFoundError(
@@ -71,7 +88,11 @@ class WakeWordListener:
             & key_down_mask
         )
 
-    def wait_for_wake_word(self) -> tuple[bytes | None, str]:
+    def wait_for_wake_word(
+        self,
+        stop_event: threading.Event | None = None,
+        pause_event: threading.Event | None = None,
+    ) -> tuple[bytes | None, str]:
         block_size = max(
             1,
             int(self._sample_rate * self._block_duration_ms / 1000),
@@ -90,7 +111,7 @@ class WakeWordListener:
         recognizer = KaldiRecognizer(
             self._model,
             self._sample_rate,
-            json.dumps([self._phrase, "[unk]"]),
+            json.dumps([*self._phrases, "[unk]"]),
         )
 
         def capture_audio(audio_data, frame_count, time_info, status):
@@ -113,8 +134,14 @@ class WakeWordListener:
             dtype="int16",
             channels=1,
             callback=capture_audio,
+            device=self._device_id,
         ):
             while True:
+                if stop_event and stop_event.is_set():
+                    return None, "shutdown"
+                if pause_event and pause_event.is_set():
+                    return None, "paused"
+
                 try:
                     audio_data = audio_queue.get(
                         timeout=self._keyboard_poll_seconds
@@ -147,11 +174,16 @@ class WakeWordListener:
                 else:
                     partial = json.loads(recognizer.PartialResult())
                     recognized = partial.get("partial", "")
+                    
 
-                if (
-                    not wake_detected
-                    and self._phrase in self._normalize(recognized)
-                ):
+                recognized_normalized = self._normalize(recognized)
+                has_wake_phrase = any(
+                    f" {phrase} " in f" {recognized_normalized} "
+                    for phrase in self._phrases
+                )
+
+                if not wake_detected and has_wake_phrase:
+                
                     wake_detected = True
                     utterance_audio = list(recent_audio)
                     print(f"Wake phrase detected: {self._phrase.title()}.")

@@ -3,3 +3,6 @@ sounddevice
 pyttsx3==2.98
 av<19
 vosk
+pystray
+Pillow
+pycaw

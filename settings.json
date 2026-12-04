@@ -4,100 +4,288 @@
     "device": "cpu",
     "compute_type": "int8"
   },
+  "audio": {
+    "input_device": null
+  },
+  "speech_output": {
+    "voice_id": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens\\TTS_MS_EN-US_ZIRA_11.0"
+  },
   "wake_word": {
     "phrase": "hey cleo",
+    "phrases": [
+      "hey cleo",
+      "cleo"
+    ],
     "model_directory": "models/wake_words/vosk-model-small-en-us-0.15",
     "sample_rate": 16000,
     "block_duration_ms": 80,
     "pre_roll_seconds": 5
   },
-
   "keyboard_activation": {
-  "key": "control",
-  "hold_seconds": 4,
-  "poll_interval_ms": 50
+    "key": "control",
+    "hold_seconds": 4,
+    "poll_interval_ms": 50,
+    "end_session_phrases": [
+      "stop listening",
+      "go back to standby",
+      "that's all"
+    ]
   },
-
   "speech_capture": {
-  "block_duration_ms": 100,
-  "silence_seconds": 1.2,
-  "start_timeout_seconds": 10,
-  "energy_threshold": 500
+    "block_duration_ms": 100,
+    "silence_seconds": 1.2,
+    "start_timeout_seconds": 10,
+    "energy_threshold": 500
   },
-
   "commands": {
-    "repeat": ["repeat", "say that again"],
-    "stop": ["stop", "stop listening", "quit", "exit"],
-    "cancel": ["cancel", "never mind"]
+    "repeat": [
+      "repeat",
+      "say that again"
+    ],
+    "stop": [
+      "stop",
+      "stop listening",
+      "quit",
+      "exit"
+    ],
+    "cancel": [
+      "cancel",
+      "never mind"
+    ]
   },
   "timer": {
     "warning_before_seconds": 120,
-    "start_phrases": ["set a timer", "set the timer", "set timer", "start a timer", "start the timer"],
-    "check_phrases": ["check timer", "how much time is left", "time remaining"],
-    "cancel_phrases": ["cancel timer", "stop timer"],
+    "start_phrases": [
+      "set a timer",
+      "set the timer",
+      "set timer",
+      "start a timer",
+      "start the timer"
+    ],
+    "check_phrases": [
+      "check timer",
+      "how much time is left",
+      "time remaining"
+    ],
+    "cancel_phrases": [
+      "cancel timer",
+      "stop timer"
+    ],
     "unit_seconds": {
       "second": 1,
       "minute": 60,
       "hour": 3600
     }
   },
-      "apps": {
-    "open_phrases": ["open", "launch", "start"],
+  "apps": {
+    "open_phrases": [
+      "open",
+      "launch",
+      "start",
+      "bring up",
+      "pull up"
+    ],
+    "close_phrases": [
+      "close",
+      "shut down",
+      "shut",
+      "quit",
+      "exit"
+    ],
     "available": {
       "notepad": {
-        "aliases": ["notepad", "notes"],
-        "command": "notepad.exe"
+        "aliases": [
+          "notepad",
+          "notes"
+        ],
+        "command": "notepad.exe",
+        "actions": [
+          "open"
+        ]
       },
       "calculator": {
-        "aliases": ["calculator", "calc"],
-        "command": "calc.exe"
+        "aliases": [
+          "calculator",
+          "calc"
+        ],
+        "command": "calc.exe",
+        "actions": [
+          "open"
+        ]
       },
       "Brave": {
-        "aliases": ["browser", "brave"],
-        "app_id": "Brave.JQ7I6HGU33TYA34PKHOIELCTOA"
+        "aliases": [
+          "browser",
+          "brave"
+        ],
+        "app_id": "Brave.JQ7I6HGU33TYA34PKHOIELCTOA",
+        "actions": [
+          "open",
+          "close"
+        ],
+        "process_names": [
+          "brave.exe"
+        ]
       },
       "Visual Studio Code": {
-        "aliases": ["code editor", "vs code", "visual studio code"],
-        "app_id":  "Microsoft.VisualStudioCode"
+        "aliases": [
+          "code editor",
+          "vs code",
+          "visual studio code"
+        ],
+        "app_id": "Microsoft.VisualStudioCode",
+        "actions": [
+          "open"
+        ]
       },
       "Discord": {
-        "aliases": ["discord"],
-        "app_id": "com.squirrel.Discord.Discord"
+        "aliases": [
+          "discord"
+        ],
+        "app_id": "com.squirrel.Discord.Discord",
+        "actions": [
+          "open",
+          "close"
+        ],
+        "process_names": [
+          "Discord.exe"
+        ]
       },
       "Settings": {
-        "aliases": ["settings", "windows settings"],
-        "app_id": "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel"
+        "aliases": [
+          "settings",
+          "windows settings"
+        ],
+        "app_id": "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel",
+        "actions": [
+          "open",
+          "close"
+        ],
+        "process_names": [
+          "SystemSettings.exe"
+        ]
       },
       "File Explorer": {
-        "aliases": ["file explorer", "explorer", "files"],
-        "app_id": "Microsoft.Windows.Explorer"
+        "aliases": [
+          "file explorer",
+          "explorer",
+          "files"
+        ],
+        "app_id": "Microsoft.Windows.Explorer",
+        "actions": [
+          "open",
+          "close"
+        ],
+        "process_names": [
+          "explorer.exe"
+        ]
       },
       "Apple Music": {
-        "aliases": ["apple music", "music"],
-        "app_id": "AppleInc.AppleMusicWin_nzyj5cx40ttqa!App"
+        "aliases": [
+          "apple music",
+          "music"
+        ],
+        "app_id": "AppleInc.AppleMusicWin_nzyj5cx40ttqa!App",
+        "actions": [
+          "open",
+          "close"
+        ],
+        "process_names": [
+          "AppleMusic.exe"
+        ]
       },
       "ChatGPT": {
-        "aliases": ["chatgpt", "chat gpt"],
-        "app_id": "OpenAI.Codex_2p2nqsd0c76g0!App"
+        "aliases": [
+          "chatgpt",
+          "chat gpt"
+        ],
+        "app_id": "OpenAI.Codex_2p2nqsd0c76g0!App",
+        "actions": [
+          "open",
+          "close"
+        ],
+        "process_names": [
+          "ChatGPT.exe"
+        ]
       },
       "Claude": {
-        "aliases": ["claude"],
-        "app_id": "AnthropicPBC.Claude_fnn82j28hfe8t!Claude"
+        "aliases": [
+          "claude"
+        ],
+        "app_id": "AnthropicPBC.Claude_fnn82j28hfe8t!Claude",
+        "actions": [
+          "open",
+          "close"
+        ],
+        "process_names": [
+          "Claude.exe"
+        ]
       },
       "Microsoft Edge": {
-        "aliases": ["microsoft edge", "edge"],
-        "app_id": "MSEdge"
+        "aliases": [
+          "microsoft edge",
+          "edge"
+        ],
+        "app_id": "MSEdge",
+        "actions": [
+          "open",
+          "close"
+        ],
+        "process_names": [
+          "msedge.exe"
+        ]
       }
     }
   },
-
   "close_all": {
-  "phrases": ["close all apps", "close all open apps", "close everything"],
-  "confirmation_phrases": ["confirm", "yes"],
-  "cancel_phrases": ["cancel", "never mind", "no"],
-  "excluded_process_names": ["Code.exe"]
-},
-
+    "phrases": [
+      "close all apps",
+      "close all open apps",
+      "close everything"
+    ],
+    "confirmation_phrases": [
+      "confirm",
+      "yes"
+    ],
+    "cancel_phrases": [
+      "cancel",
+      "never mind",
+      "no"
+    ],
+    "excluded_process_names": [
+      "Code.exe"
+    ]
+  },
+  "desktop_commands": {
+    "volume_step_percent": 10
+  },
+  "local_conversation": {
+    "enabled": true,
+    "model": "qwen3.5:4b",
+    "context_turns": 4,
+    "context_tokens": 4096,
+    "timeout_seconds": 60,
+    "max_output_tokens": 160,
+    "max_response_chars": 700
+  },
+  "routines": {
+    "available": {
+      "work_mode": {
+        "name": "work mode",
+        "aliases": [
+          "work mode",
+          "start work mode",
+          "start working",
+          "i am working",
+          "i'm working"
+        ],
+        "open_apps": [
+          "Visual Studio Code",
+          "Brave"
+        ]
+      }
+    }
+  },
   "messages": {
     "heard": "I heard: {text}",
     "not_heard": "I did not catch anything. Please try again.",
@@ -114,6 +302,12 @@
     "timer_missing_duration": "Please include a timer length, such as 5 minutes.",
     "app_started": "Opening {app_name}.",
     "app_error": "I could not open {app_name}. Please check its app setting.",
+    "app_closed": "I sent a close request to {app_name}.",
+    "app_not_running": "I could not find an open {app_name} window.",
+    "app_close_unsupported": "{app_name} is set up for opening only.",
+    "app_close_error": "I could not close {app_name}. Please check the terminal for details.",
+    "app_ask_target": "Which app would you like me to {action}?",
+    "app_target_repeat": "I couldn't match that to one of the configured apps. Please name the app, or say cancel.",
     "close_all_confirmation": "This will ask visible app windows to close. Save your work first. Say confirm to continue, or cancel.",
     "close_all_cancelled": "Close all apps cancelled.",
     "close_all_result": "I sent close requests to {count} app windows.",
@@ -121,6 +315,27 @@
     "close_all_repeat": "Please say confirm to close the apps, or cancel to stop.",
     "close_all_error": "I could not send the close requests. Please check the terminal for details.",
     "wake_acknowledged": "Yes? What can I do for you?",
-    "keyboard_activation_acknowledged": "Hey boss, how can I help you?"
+    "keyboard_activation_acknowledged": "Hey boss, how can I help you?",
+    "keyboard_session_ended": "Okay, I am going back to standby.",
+    "current_time": "It's {time}.",
+    "current_date": "Today is {date}.",
+    "current_volume": "The system volume is at {percent} percent.",
+    "volume_muted": "The system is muted. The volume level is {percent} percent.",
+    "volume_muted_short": "System volume muted.",
+    "volume_muting": "Muting system volume now.",
+    "volume_unmuted": "System volume unmuted.",
+    "volume_set": "Volume set to {percent} percent.",
+    "volume_increased": "Volume increased to {percent} percent.",
+    "volume_decreased": "Volume decreased to {percent} percent.",
+    "media_toggled": "Sent a play or pause command to the active media app.",
+    "media_next": "Skipped to the next track.",
+    "media_previous": "Went back to the previous track.",
+    "battery_unavailable": "I couldn't read the battery status.",
+    "battery_missing": "This computer doesn't report a battery.",
+    "battery_status": "Battery is at {percent} percent{charging_text}.",
+    "desktop_command_error": "I could not complete that system control. Please check the Cleo log.",
+    "routine_started": "Starting {routine_name}.",
+    "routine_partial": "Started {routine_name}, but could not open {failed_apps}.",
+    "routine_error": "I could not start {routine_name}; its app settings need attention."
   }
 }
