@@ -60,12 +60,22 @@
       "set the timer",
       "set timer",
       "start a timer",
-      "start the timer"
+      "start the timer",
+      "start a countdown",
+      "start countdown",
+      "countdown for",
+      "timer for",
+      "remind me in",
+      "count down",
+      "countdown"
     ],
     "check_phrases": [
       "check timer",
       "how much time is left",
-      "time remaining"
+      "time remaining",
+      "how long is left on the timer",
+      "how much longer on my timer",
+      "how much time is left on my timer"
     ],
     "cancel_phrases": [
       "cancel timer",
@@ -83,14 +93,31 @@
       "launch",
       "start",
       "bring up",
-      "pull up"
+      "pull up",
+      "show me",
+      "get me",
+      "open up",
+      "bring me",
+      "fire up",
+      "opened",
+      "opening",
+      "launching",
+      "starting",
+      "show",
+      "take me to"
     ],
     "close_phrases": [
       "close",
       "shut down",
       "shut",
       "quit",
-      "exit"
+      "exit",
+      "close out",
+      "closing",
+      "closed",
+      "shutting down",
+      "quitting",
+      "exiting"
     ],
     "available": {
       "notepad": {
@@ -262,11 +289,11 @@
   "local_conversation": {
     "enabled": true,
     "model": "qwen3.5:4b",
-    "context_turns": 4,
-    "context_tokens": 4096,
+    "context_turns": 3,
+    "context_tokens": 3072,
     "timeout_seconds": 60,
-    "max_output_tokens": 160,
-    "max_response_chars": 700
+    "max_output_tokens": 96,
+    "max_response_chars": 500
   },
   "routines": {
     "available": {

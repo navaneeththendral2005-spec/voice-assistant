@@ -18,9 +18,14 @@ class AppLauncher:
         # and app name, such as "could you please open the browser for me".
         filler_phrases = [
             "i would like you to",
+            "i would like to",
             "i need you to",
+            "i need to",
             "i want you to",
+            "i want to",
             "would you mind",
+            "could you please",
+            "would you please",
             "could you",
             "would you",
             "will you",
@@ -28,6 +33,8 @@ class AppLauncher:
             "could u",
             "would u",
             "can u",
+            "can i get",
+            "could i get",
             "for me",
             "please",
             "kindly",
@@ -54,11 +61,11 @@ class AppLauncher:
         action_phrases = {
             "open": self._settings.get(
                 "open_phrases",
-                ["open", "launch", "start", "bring up", "pull up"],
+                ["open", "open up", "opened", "opening", "launch", "launching", "start", "starting", "bring up", "pull up", "show", "show me", "get me", "bring me", "fire up", "take me to"],
             ),
             "close": self._settings.get(
                 "close_phrases",
-                ["close", "shut down", "shut", "quit", "exit"],
+                ["close", "closing", "closed", "close out", "shut down", "shutting down", "shut", "quit", "quitting", "exit", "exiting"],
             ),
         }
 

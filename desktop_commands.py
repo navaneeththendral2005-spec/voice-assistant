@@ -175,7 +175,7 @@ class DesktopCommandHandler:
 
         if _has_phrase(
             text,
-            ["next song", "next track", "skip song", "skip track"],
+            ["next song", "next track", "skip song", "skip track", "skip to the next song", "go to the next track", "play the next song"],
         ):
             return {"action": "media_next"}
         if _has_phrase(
@@ -185,6 +185,8 @@ class DesktopCommandHandler:
                 "previous track",
                 "last song",
                 "go back a song",
+                "go back to the previous track",
+                "play the previous song",
             ],
         ):
             return {"action": "media_previous"}
@@ -192,9 +194,14 @@ class DesktopCommandHandler:
             text,
             [
                 "pause music",
+                "pause my music",
                 "pause playback",
                 "play music",
+                "play my music",
+                "play a song",
+                "start playing",
                 "resume music",
+                "resume my music",
                 "continue music",
                 "play pause",
                 "pause the media",

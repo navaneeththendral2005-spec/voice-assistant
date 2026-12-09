@@ -196,6 +196,14 @@ def main(
         on_finished=announce_finished,
     )
 
+    try:
+        speaker.prime([
+            messages["wake_acknowledged"],
+            messages["keyboard_activation_acknowledged"],
+        ])
+    except RuntimeError as error:
+        print(f"Speech warm-up skipped: {error}")
+
     last_response = None
     pending_close_all_confirmation = False
     pending_app_action = None
@@ -623,12 +631,16 @@ def main(
                 if conversation.enabled:
                     set_status("Thinking — local model")
                     try:
-                        response = conversation.reply(transcript)
+                        response = conversation.reply_stream(
+                            transcript,
+                            on_chunk=speaker.speak,
+                        )
                     except LocalConversationError as error:
                         print(f"Local conversation unavailable: {error}")
                         response = str(error)
-
-                    respond(speaker, response)
+                        respond(speaker, response)
+                    else:
+                        print(f"Assistant response: {response}")
                     last_response = response
                     continue
                 elif keyboard_session_active:

@@ -72,7 +72,7 @@ class SpeechInput:
             1,
             int(sample_rate * block_duration_ms / 1000),
         )
-        silence_seconds = float(settings["silence_seconds"])
+        silence_seconds = min(0.9, max(0.35, float(settings["silence_seconds"])))
         start_timeout_seconds = float(settings["start_timeout_seconds"])
         energy_threshold = float(settings["energy_threshold"])
 
@@ -178,6 +178,14 @@ class SpeechInput:
             segments, _ = self._model.transcribe(
                 str(audio_path),
                 language="en",
+                beam_size=1,
+                condition_on_previous_text=False,
+                initial_prompt=(
+                    "Cleo, browser, code editor, VS Code, File Explorer, "
+                    "Apple Music, ChatGPT, Claude, Discord, Brave, "
+                    "Microsoft Edge, Settings, Calculator, Notepad, "
+                    "timer, seconds, minutes, hours."
+                ),
                 vad_filter=True,
             )
 

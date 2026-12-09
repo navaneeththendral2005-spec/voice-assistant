@@ -62,7 +62,13 @@ class TimerCommandParser:
         cleaned = re.sub(r"\bsetting\b", "set", cleaned)
         cleaned = re.sub(r"\b(set|start)\s+me\s+(?=(?:a\s+)?timer\b)", r"\1 ", cleaned)
         cleaned = re.sub(r"\bput\s+(?:on\s+)?(?:a\s+)?timer\b", "set a timer", cleaned)
-        for filler in ("could you", "would you", "can you", "will you", "please", "kindly"):
+        fillers = (
+            "i would like to", "i want to", "i need to", "could you please",
+            "would you please", "could you", "would you", "can you", "will you",
+            "could u", "would u", "can u", "can i get", "could i get",
+            "give me", "please", "kindly", "for me",
+        )
+        for filler in fillers:
             cleaned = re.sub(rf"\b{re.escape(filler)}\b", " ", cleaned)
         return " ".join(cleaned.split())
 
@@ -190,10 +196,14 @@ class TimerCommandParser:
             for alias in self._settings["start_phrases"]
         )
 
-        if not is_start_request:
-            return None
-
         duration_seconds = self._duration_seconds(phrase)
+        mentions_timer = any(
+            word in {"timer", "countdown", "reminder"}
+            for word in phrase.split()
+        )
+        implicit_start = mentions_timer and duration_seconds > 0
+        if not is_start_request and not implicit_start:
+            return None
 
         if duration_seconds <= 0:
             return {"action": "start_missing_duration"}
