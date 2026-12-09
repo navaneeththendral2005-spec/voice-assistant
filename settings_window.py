@@ -9,7 +9,7 @@ from app_paths import settings_file
 
 
 DEFAULT_MICROPHONE = "Windows default microphone"
-DEFAULT_VOICE = "Windows default voice"
+DEFAULT_VOICE = "Default voice"
 
 
 def _settings_path() -> Path:

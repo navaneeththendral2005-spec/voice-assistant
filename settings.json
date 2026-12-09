@@ -8,7 +8,9 @@
     "input_device": null
   },
   "speech_output": {
-    "voice_id": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens\\TTS_MS_EN-US_ZIRA_11.0"
+    "engine": "kokoro",
+    "voice_id": "af_heart",
+    "speed": 1.0
   },
   "wake_word": {
     "phrase": "hey cleo",
